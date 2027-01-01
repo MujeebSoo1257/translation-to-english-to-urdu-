@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sindhi Translate — English ↔ سنڌي</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            sindhi: ['"Noto Naskh Arabic"', 'Tahoma', 'Arial', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#1a73e8',
+              700: '#1557b0',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Google Fonts: Inter for English, Noto Naskh Arabic for crisp Sindhi rendering -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    /* Smooth custom scrollbars */
+    textarea::-webkit-scrollbar {
+      width: 6px;
+    }
+    textarea::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    textarea::-webkit-scrollbar-thumb {
+      background-color: rgba(156, 163, 175, 0.4);
+      border-radius: 9999px;
+    }
+    .dark textarea::-webkit-scrollbar-thumb {
+      background-color: rgba(75, 85, 99, 0.6);
+    }
+
+    /* Pulse animation for voice recording */
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    .recording-pulse {
+      animation: pulse-ring 1.5s infinite;
+    }
+
+    /* Toast slide-in animation */
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-enter {
+      animation: toastIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-800 dark:bg-gray-950 dark:text-gray-100 min-h-screen flex flex-col transition-colors duration-200 font-sans antialiased selection:bg-brand-100 selection:text-brand-700">
+
+  <!-- Header -->
+  <header class="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 sticky top-0 z-30 transition-colors duration-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm font-sindhi text-xl font-bold pb-0.5">
+          س
+        </div>
+        <div>
+          <h1 class="text-lg font-semibold leading-tight tracking-tight flex items-center gap-2">
+            <span>Translate</span>
+            <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-brand-50 text-brand-600 dark:bg-brand-600/20 dark:text-blue-400">EN ↔ سنڌي</span>
+          </h1>
+          <p class="text-[11px] text-gray-500 dark:text-gray-400 hidden sm:block">Fast &amp; natural English to Sindhi translation</p>
+        </div>
+      </div>
+
+      <!-- Header Controls -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Auto-Translate Toggle -->
+        <label class="hidden sm:flex items-center gap-2 cursor-pointer select-none px-3 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+          <input type="checkbox" id="autoTranslateToggle" checked class="sr-only peer">
+          <div class="w-8 h-4.5 bg-gray-300 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-3.5 peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all dark:border-gray-600 peer-checked:bg-brand-600 relative"></div>
+          <span class="text-xs font-medium text-gray-600 dark:text-gray-300">Auto</span>
+        </label>
+
+        <!-- History Toggle Button -->
+        <button id="historyBtn" type="button" title="Translation History" class="relative p-2.5 rounded-xl text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors flex items-center gap-1.5 text-sm font-medium">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+          <span class="hidden md:inline">History</span>
+          <span id="historyBadge" class="hidden absolute -top-0.5 -right-0.5 w-4 h-4 bg-brand-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center">0</span>
+        </button>
+
+        <!-- Theme Toggle Button -->
+        <button id="themeToggle" type="button" title="Toggle dark mode" class="p-2.5 rounded-xl text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+          <i id="themeIcon" class="fa-solid fa-moon text-base"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- Language Selector Bar -->
+    <div class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-sm overflow-hidden">
+      <div class="flex items-center justify-between px-3 sm:px-5 py-2.5 border-b border-gray-100 dark:border-gray-800">
+        <!-- Source Language Tab -->
+        <div class="flex-1 flex items-center gap-2">
+          <span id="sourceLangLabel" class="text-sm font-semibold text-brand-600 dark:text-blue-400 px-3 py-1.5 rounded-lg bg-brand-50 dark:bg-brand-600/15 transition-all">
+            English
+          </span>
+        </div>
+
+        <!-- Swap Languages Button -->
+        <button id="swapBtn" type="button" title="Swap languages" class="w-10 h-10 rounded-full flex items-center justify-center text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-brand-600 dark:hover:text-blue-400 active:scale-95 transition-all mx-2">
+          <i id="swapIcon" class="fa-solid fa-right-left text-sm transition-transform duration-300"></i>
+        </button>
+
+        <!-- Target Language Tab -->
+        <div class="flex-1 flex items-center justify-end gap-2">
+          <span id="targetLangLabel" class="text-sm font-semibold text-gray-700 dark:text-gray-200 px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-800 font-sindhi text-base transition-all">
+            سنڌي (Sindhi)
+          </span>
+        </div>
+      </div>
+
+      <!-- Two-Panel Editor Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-gray-200 dark:divide-gray-800">
+        
+        <!-- Source Panel -->
+        <div class="flex flex-col min-h-[240px] sm:min-h-[280px] p-4 sm:p-5 relative">
+          <!-- Clear Button -->
+          <button id="clearBtn" type="button" title="Clear text" class="hidden absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors z-10">
+            <i class="fa-solid fa-xmark text-base"></i>
+          </button>
+
+          <textarea
+            id="sourceText"
+            maxlength="5000"
+            dir="ltr"
+            placeholder="Type or paste English text here..."
+            class="flex-1 w-full bg-transparent resize-none border-0 focus:outline-none focus:ring-0 text-lg sm:text-xl leading-relaxed placeholder:text-gray-400 dark:placeholder:text-gray-500 pr-8 font-sans"
+          ></textarea>
+
+          <!-- Source Bottom Toolbar -->
+          <div class="flex items-center justify-between pt-3 mt-2 border-t border-gray-100 dark:border-gray-800/60">
+            <div class="flex items-center gap-1.5">
+              <button id="voiceBtn" type="button" title="Voice input" class="p-2 rounded-xl text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-brand-600 dark:hover:text-blue-400 transition-colors flex items-center gap-1.5 text-xs font-medium">
+                <i class="fa-solid fa-microphone text-sm"></i>
+                <span class="hidden sm:inline">Speak</span>
+              </button>
+              <button id="pasteBtn" type="button" title="Paste from clipboard" class="p-2 rounded-xl text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-brand-600 dark:hover:text-blue-400 transition-colors flex items-center gap-1.5 text-xs font-medium">
+                <i class="fa-regular fa-paste text-sm"></i>
+                <span class="hidden sm:inline">Paste</span>
+              </button>
+              <button id="listenSourceBtn" type="button" title="Listen" class="p-2 rounded-xl text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-brand-600 dark:hover:text-blue-400 transition-colors">
+                <i class="fa-solid fa-volume-high text-sm"></i>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <span id="charCount" class="text-xs text-gray-400 dark:text-gray-500 font-medium tabular-nums">0 / 5000</span>
+              <button id="translateBtn" type="button" class="px-4 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white text-sm font-medium shadow-sm transition-all flex items-center gap-1.5">
+                <span>Translate</span>
+                <i class="fa-solid fa-arrow-right text-xs"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Target Panel -->
+        <div class="flex flex-col min-h-[240px] sm:min-h-[280px] p-4 sm:p-5 bg-gray-50/70 dark:bg-gray-900/60 relative">
+          <!-- Loading Indicator -->
+          <div id="loadingIndicator" class="hidden absolute top-4 left-4 flex items-center gap-2 text-xs font-medium text-brand-600 dark:text-blue-400">
+            <i class="fa-solid fa-circle-notch fa-spin"></i>
+            <span>Translating...</span>
+          </div>
+
+          <textarea
+            id="targetText"
+            readonly
+            dir="rtl"
+            placeholder="ترجمو هتي نظر ايندو..."
+            class="flex-1 w-full bg-transparent resize-none border-0 focus:outline-none focus:ring-0 text-xl sm:text-2xl leading-loose placeholder:text-gray-400 dark:placeholder:text-gray-600 font-sindhi text-gray-900 dark:text-gray-50"
+          ></textarea>
+
+          <!-- Target Bottom Toolbar -->
+          <div class="flex items-center justify-between pt-3 mt-2 border-t border-gray-200/70 dark:border-gray-800/60">
+            <div class="flex items-center gap-1.5">
+              <button id="copyBtn" type="button" title="Copy translation" class="p-2 rounded-xl text-gray-600 dark:text-gray-300 hover:bg-gray-200/70 dark:hover:bg-gray-800 hover:text-brand-600 dark:hover:text-blue-400 transition-colors flex items-center gap-1.5 text-xs font-medium">
+                <i class="fa-regular fa-copy text-sm"></i>
+                <span>Copy</span>
+              </button>
+              <button id="downloadBtn" type="button" title="Download as .txt" class="p-2 rounded-xl text-gray-600 dark:text-gray-300 hover:bg-gray-200/70 dark:hover:bg-gray-800 hover:text-brand-600 dark:hover:text-blue-400 transition-colors flex items-center gap-1.5 text-xs font-medium">
+                <i class="fa-solid fa-download text-sm"></i>
+                <span class="hidden sm:inline">Download .txt</span>
+              </button>
+            </div>
+
+            <span id="statusHint" class="text-[11px] text-gray-400 dark:text-gray-500">
+              Google Translate Engine
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Auto-Translate Toggle -->
+    <div class="flex sm:hidden items-center justify-between bg-white dark:bg-gray-900 px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-800">
+      <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Auto-translate as you type</span>
+      <label class="relative inline-flex items-center cursor-pointer">
+        <input type="checkbox" id="autoTranslateToggleMobile" checked class="sr-only peer">
+        <div class="w-9 h-5 bg-gray-300 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-4 peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-gray-600 peer-checked:bg-brand-600"></div>
+      </label>
+    </div>
+
+    <!-- Quick Phrasebook Section -->
+    <section class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-sm overflow-hidden">
+      <button id="phrasebookToggle" type="button" class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-book-open text-brand-600 dark:text-blue-400"></i>
+          <h2 class="text-sm font-semibold text-gray-800 dark:text-gray-100">Quick Phrasebook</h2>
+          <span class="text-xs text-gray-400 dark:text-gray-500 hidden sm:inline">• Click any phrase to translate instantly</span>
+        </div>
+        <i id="phrasebookChevron" class="fa-solid fa-chevron-down text-xs text-gray-400 transition-transform duration-200"></i>
+      </button>
+
+      <div id="phrasebookContent" class="px-5 pb-5 border-t border-gray-100 dark:border-gray-800 pt-4">
+        <!-- Category Pills -->
+        <div id="phraseCategories" class="flex flex-wrap gap-2 mb-4"></div>
+        <!-- Phrase Chips -->
+        <div id="phraseList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- Offline / Rate-Limit Warning Banner -->
+    <div id="errorBanner" class="hidden bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/50 text-amber-800 dark:text-amber-200 rounded-xl px-4 py-3 text-sm flex items-start gap-3">
+      <i class="fa-solid fa-triangle-exclamation mt-0.5 text-amber-500"></i>
+      <div class="flex-1">
+        <p class="font-medium" id="errorBannerTitle">Translation service unavailable</p>
+        <p class="text-xs opacity-90 mt-0.5" id="errorBannerMsg">Please check your internet connection or try again in a few moments.</p>
+      </div>
+      <button id="closeErrorBanner" type="button" class="text-amber-600 dark:text-amber-400 hover:opacity-75">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+  </main>
+
+  <!-- History Slide-Over Drawer -->
+  <div id="historyOverlay" class="fixed inset-0 bg-black/40 backdrop-blur-[2px] z-40 hidden opacity-0 transition-opacity duration-200"></div>
+  <aside id="historyDrawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white dark:bg-gray-900 shadow-2xl z-50 transform translate-x-full transition-transform duration-300 ease-out flex flex-col border-l border-gray-200 dark:border-gray-800">
+    <div class="px-5 py-4 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <i class="fa-solid fa-clock-rotate-left text-brand-600 dark:text-blue-400"></i>
+        <h2 class="text-base font-semibold">Translation History</h2>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="clearHistoryBtn" type="button" class="text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 px-2.5 py-1.5 rounded-lg transition-colors">
+          Clear all
+        </button>
+        <button id="closeHistoryBtn" type="button" class="w-8 h-8 rounded-lg flex items-center justify-center text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </div>
+
+    <div id="historyList" class="flex-1 overflow-y-auto p-4 space-y-3">
+      <!-- Populated dynamically -->
+    </div>
+  </aside>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none"></div>
+
+  <!-- Footer -->
+  <footer class="py-5 text-center text-xs text-gray-400 dark:text-gray-500 border-t border-gray-200/60 dark:border-gray-800/60">
+    <p>English ↔ Sindhi (سنڌي) Translator • Uses Google Translate Public API • Press <kbd class="px-1.5 py-0.5 rounded bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-gray-300 font-mono text-[10px]">Ctrl</kbd> + <kbd class="px-1.5 py-0.5 rounded bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-gray-300 font-mono text-[10px]">Enter</kbd> to translate</p>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // --- State Management ---
+      const state = {
+        sourceLang: 'en',
+        targetLang: 'sd',
+        autoTranslate: true,
+        isRecording: false,
+        debounceTimer: null,
+        history: [],
+        activeCategory: 'Greetings',
+        maxHistory: 50
+      };
+
+      // --- Curated Phrasebook ---
+      const phrasebook = {
+        'Greetings': [
+          { en: 'Hello, how are you?', sd: 'هيلو، توهان ڪيئن آهيو؟' },
+          { en: 'Good morning', sd: 'صبح بخير' },
+          { en: 'Good night', sd: 'شب بخير' },
+          { en: 'I am doing well, thank you.', sd: 'مان ٺيڪ آهيان، مهرباني.' },
+          { en: 'Nice to meet you.', sd: 'توهان سان ملي خوشي ٿي.' },
+          { en: 'See you soon.', sd: 'جلد ملنداسين.' }
+        ],
+        'Daily Use': [
+          { en: 'Thank you very much.', sd: 'توهان جي تمام گهڻي مهرباني.' },
+          { en: 'Please help me.', sd: 'مهرباني ڪري منهنجي مدد ڪريو.' },
+          { en: 'I do not understand.', sd: 'مان سمجهي نه سگهيس.' },
+          { en: 'What is your name?', sd: 'توهان جو نالو ڇا آهي؟' },
+          { en: 'Where are you from?', sd: 'توهان ڪٿان جا آهيو؟' },
+          { en: 'No problem at all.', sd: 'ڪو به مسئلو ناهي.' }
+        ],
+        'Travel': [
+          { en: 'How much does this cost?', sd: 'هن جي قيمت ڪيتري آهي؟' },
+          { en: 'Where is the nearest hospital?', sd: 'سڀ کان ويجهي اسپتال ڪٿي آهي؟' },
+          { en: 'I need a taxi.', sd: 'مون کي ٽيڪسي گهرجي.' },
+          { en: 'Can you show me the way?', sd: 'ڇا توهان مون کي رستو ڏيکاري سگهو ٿا؟' },
+          { en: 'Where is the train station?', sd: 'ريلوي اسٽيشن ڪٿي آهي؟' },
+          { en: 'I would like some water.', sd: 'مون کي ڪجهه پاڻي گهرجي.' }
+        ]
+      };
+
+      // --- DOM Elements ---
+      const els = {
+        html: document.documentElement,
+        sourceText: document.getElementById('sourceText'),
+        targetText: document.getElementById('targetText'),
+        sourceLangLabel: document.getElementById('sourceLangLabel'),
+        targetLangLabel: document.getElementById('targetLangLabel'),
+        swapBtn: document.getElementById('swapBtn'),
+        swapIcon: document.getElementById('swapIcon'),
+        clearBtn: document.getElementById('clearBtn'),
+        pasteBtn: document.getElementById('pasteBtn'),
+        voiceBtn: document.getElementById('voiceBtn'),
+        listenSourceBtn: document.getElementById('listenSourceBtn'),
+        copyBtn: document.getElementById('copyBtn'),
+        downloadBtn: document.getElementById('downloadBtn'),
+        translateBtn: document.getElementById('translateBtn'),
+        charCount: document.getElementById('charCount'),
+        loadingIndicator: document.getElementById('loadingIndicator'),
+        autoTranslateToggle: document.getElementById('autoTranslateToggle'),
+        autoTranslateToggleMobile: document.getElementById('autoTranslateToggleMobile'),
+        themeToggle: document.getElementById('themeToggle'),
+        themeIcon: document.getElementById('themeIcon'),
+        toastContainer: document.getElementById('toastContainer'),
+        errorBanner: document.getElementById('errorBanner'),
+        errorBannerTitle: document.getElementById('errorBannerTitle'),
+        errorBannerMsg: document.getElementById('errorBannerMsg'),
+        closeErrorBanner: document.getElementById('closeErrorBanner'),
+        phrasebookToggle: document.getElementById('phrasebookToggle'),
+        phrasebookContent: document.getElementById('phrasebookContent'),
+        phrasebookChevron: document.getElementById('phrasebookChevron'),
+        phraseCategories: document.getElementById('phraseCategories'),
+        phraseList: document.getElementById('phraseList'),
+        historyBtn: document.getElementById('historyBtn'),
+        historyBadge: document.getElementById('historyBadge'),
+        historyOverlay: document.getElementById('historyOverlay'),
+        historyDrawer: document.getElementById('historyDrawer'),
+        closeHistoryBtn: document.getElementById('closeHistoryBtn'),
+        clearHistoryBtn: document.getElementById('clearHistoryBtn'),
+        historyList: document.getElementById('historyList'),
+      };
+
+      // --- Initialization ---
+      function init() {
+        loadTheme();
+        loadHistory();
+        renderPhrasebook();
+        bindEvents();
+        updateLanguageUI();
+      }
+
+      // --- Theme Management ---
+      function loadTheme() {
+        const saved = localStorage.getItem('sindhi_translate_theme');
+        if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          els.html.classList.add('dark');
+          els.themeIcon.classList.replace('fa-moon', 'fa-sun');
+        } else {
+          els.html.classList.remove('dark');
+          els.themeIcon.classList.replace('fa-sun', 'fa-moon');
+        }
+      }
+
+      function toggleTheme() {
+        const isDark = els.html.classList.toggle('dark');
+        localStorage.setItem('sindhi_translate_theme', isDark ? 'dark' : 'light');
+        if (isDark) {
+          els.themeIcon.classList.replace('fa-moon', 'fa-sun');
+        } else {
+          els.themeIcon.classList.replace('fa-sun', 'fa-moon');
+        }
+      }
+
+      // --- Toast Notification System ---
+      function showToast(message, type = 'info') {
+        const toast = document.createElement('div');
+        const colors = {
+          info: 'bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900',
+          success: 'bg-emerald-600 text-white',
+          error: 'bg-red-600 text-white'
+        };
+        const icons = {
+          info: 'fa-circle-info',
+          success: 'fa-check-circle',
+          error: 'fa-circle-exclamation'
+        };
+
+        toast.className = `toast-enter px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 ${colors[type] || colors.info}`;
+        toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHtml(message)}</span>`;
+        els.toastContainer.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.transition = 'opacity 0.2s, transform 0.2s';
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(8px)';
+          setTimeout(() => toast.remove(), 200);
+        }, 2400);
+      }
+
+      // --- HTML Escaping Helper ---
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      // --- Update UI for Language Direction ---
+      function updateLanguageUI() {
+        const isEnToSd = state.sourceLang === 'en';
+
+        if (isEnToSd) {
+          els.sourceLangLabel.textContent = 'English';
+          els.sourceLangLabel.classList.remove('font-sindhi', 'text-base');
+          els.sourceLangLabel.classList.add('text-sm');
+
+          els.targetLangLabel.textContent = 'سنڌي (Sindhi)';
+          els.targetLangLabel.classList.add('font-sindhi', 'text-base');
+
+          els.sourceText.dir = 'ltr';
+          els.sourceText.placeholder = 'Type or paste English text here...';
+          els.sourceText.classList.remove('font-sindhi', 'text-2xl', 'leading-loose');
+          els.sourceText.classList.add('font-sans', 'text-lg', 'sm:text-xl', 'leading-relaxed');
+
+          els.targetText.dir = 'rtl';
+          els.targetText.placeholder = 'ترجمو هتي نظر ايندو...';
+          els.targetText.classList.add('font-sindhi', 'text-xl', 'sm:text-2xl', 'leading-loose');
+          els.targetText.classList.remove('font-sans', 'text-lg', 'leading-relaxed');
+        } else {
+          els.sourceLangLabel.textContent = 'سنڌي (Sindhi)';
+          els.sourceLangLabel.classList.add('font-sindhi', 'text-base');
+
+          els.targetLangLabel.textContent = 'English';
+          els.targetLangLabel.classList.remove('font-sindhi', 'text-base');
+          els.targetLangLabel.classList.add('text-sm');
+
+          els.sourceText.dir = 'rtl';
+          els.sourceText.placeholder = 'سنڌي متن هتي لکو يا پيسٽ ڪريو...';
+          els.sourceText.classList.add('font-sindhi', 'text-2xl', 'leading-loose');
+          els.sourceText.classList.remove('font-sans', 'text-lg', 'sm:text-xl', 'leading-relaxed');
+
+          els.targetText.dir = 'ltr';
+          els.targetText.placeholder = 'Translation will appear here...';
+          els.targetText.classList.remove('font-sindhi', 'text-xl', 'sm:text-2xl', 'leading-loose');
+          els.targetText.classList.add('font-sans', 'text-lg', 'sm:text-xl', 'leading-relaxed');
+        }
+      }
+
+      // --- Core Translation Function ---
+      async function performTranslation(saveToHistoryFlag = false) {
+        const text = els.sourceText.value.trim();
+        if (!text) {
+          els.targetText.value = '';
+          els.loadingIndicator.classList.add('hidden');
+          return;
+        }
+
+        els.loadingIndicator.classList.remove('hidden');
+        els.errorBanner.classList.add('hidden');
+
+        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(state.sourceLang)}&tl=${encodeURIComponent(state.targetLang)}&dt=t&q=${encodeURIComponent(text)}`;
+
+        try {
+          const response = await fetch(url);
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          const data = await response.json();
+
+          // Reconstruct translated text from segments
+          let translated = '';
+          if (Array.isArray(data) && Array.isArray(data[0])) {
+            translated = data[0].map(segment => segment[0]).join('');
+          }
+
+          if (!translated) {
+            throw new Error('Empty translation response');
+          }
+
+          els.targetText.value = translated;
+
+          if (saveToHistoryFlag) {
+            addHistoryItem(text, translated, state.sourceLang, state.targetLang);
+          }
+        } catch (err) {
+          console.error('Translation Error:', err);
+          els.errorBanner.classList.remove('hidden');
+          els.errorBannerTitle.textContent = 'Could not reach translation service';
+          els.errorBannerMsg.textContent = navigator.onLine
+            ? 'The public Google Translate endpoint may be temporarily rate-limited. Please try again shortly.'
+            : 'You appear to be offline. Please check your internet connection.';
+          showToast('Translation failed', 'error');
+        } finally {
+          els.loadingIndicator.classList.add('hidden');
+        }
+      }
+
+      // --- Swap Languages ---
+      function swapLanguages() {
+        // Rotate icon
+        const currentRot = els.swapIcon.style.transform === 'rotate(180deg)' ? 'rotate(0deg)' : 'rotate(180deg)';
+        els.swapIcon.style.transform = currentRot;
+
+        // Swap state
+        const tempLang = state.sourceLang;
+        state.sourceLang = state.targetLang;
+        state.targetLang = tempLang;
+
+        // Swap text values
+        const prevSource = els.sourceText.value;
+        const prevTarget = els.targetText.value;
+        els.sourceText.value = prevTarget;
+        els.targetText.value = prevSource;
+
+        updateLanguageUI();
+        updateCharCount();
+        showToast(`Swapped to ${state.sourceLang === 'en' ? 'English → Sindhi' : 'Sindhi → English'}`);
+
+        if (els.sourceText.value.trim()) {
+          performTranslation(false);
+        }
+      }
+
+      // --- Character Counter & Clear Button ---
+      function updateCharCount() {
+        const len = els.sourceText.value.length;
+        els.charCount.textContent = `${len} / 5000`;
+        els.clearBtn.classList.toggle('hidden', len === 0);
+      }
+
+      // --- Copy to Clipboard (iFrame safe fallback) ---
+      function copyText(text, successMsg = 'Copied to clipboard') {
+        if (!text) {
+          showToast('Nothing to copy', 'info');
+          return;
+        }
+        try {
+          const temp = document.createElement('textarea');
+          temp.value = text;
+          temp.style.position = 'fixed';
+          temp.style.opacity = '0';
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand('copy');
+          document.body.removeChild(temp);
+          showToast(successMsg, 'success');
+        } catch (err) {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text)
+              .then(() => showToast(successMsg, 'success'))
+              .catch(() => showToast('Copy failed', 'error'));
+          } else {
+            showToast('Copy failed', 'error');
+          }
+        }
+      }
+
+      // --- Paste from Clipboard ---
+      async function pasteFromClipboard() {
+        try {
+          if (navigator.clipboard && navigator.clipboard.readText) {
+            const text = await navigator.clipboard.readText();
+            if (text) {
+              els.sourceText.value = text.slice(0, 5000);
+              updateCharCount();
+              showToast('Pasted from clipboard');
+              if (state.autoTranslate) {
+                performTranslation(true);
+              }
+            }
+          } else {
+            showToast('Use Ctrl+V / Cmd+V to paste', 'info');
+          }
+        } catch (err) {
+          showToast('Clipboard access denied — use Ctrl+V', 'info');
+        }
+      }
+
+      // --- Download as .txt ---
+      function downloadTranslation() {
+        const translated = els.targetText.value.trim();
+        if (!translated) {
+          showToast('No translation to download', 'info');
+          return;
+        }
+        const source = els.sourceText.value.trim();
+        const content = `Source (${state.sourceLang.toUpperCase()}):\n${source}\n\nTranslation (${state.targetLang.toUpperCase()}):\n${translated}\n`;
+        const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `sindhi-translation-${new Date().toISOString().slice(0, 10)}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Downloaded as .txt', 'success');
+      }
+
+      // --- Voice Input (Web Speech API) ---
+      let recognition = null;
+      function toggleVoiceInput() {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+          showToast('Voice input is not supported in this browser', 'error');
+          return;
+        }
+
+        if (state.isRecording && recognition) {
+          recognition.stop();
+          return;
+        }
+
+        recognition = new SpeechRecognition();
+        recognition.lang = state.sourceLang === 'en' ? 'en-US' : 'sd-PK';
+        recognition.interimResults = true;
+        recognition.continuous = false;
+
+        recognition.onstart = () => {
+          state.isRecording = true;
+          els.voiceBtn.classList.add('text-red-500', 'bg-red-50', 'dark:bg-red-900/20', 'recording-pulse');
+          showToast('Listening... speak now');
+        };
+
+        recognition.onresult = (event) => {
+          let transcript = '';
+          for (let i = 0; i < event.results.length; i++) {
+            transcript += event.results[i][0].transcript;
+          }
+          els.sourceText.value = transcript;
+          updateCharCount();
+        };
+
+        recognition.onerror = (event) => {
+          showToast(`Voice error: ${event.error}`, 'error');
+        };
+
+        recognition.onend = () => {
+          state.isRecording = false;
+          els.voiceBtn.classList.remove('text-red-500', 'bg-red-50', 'dark:bg-red-900/20', 'recording-pulse');
+          if (els.sourceText.value.trim() && state.autoTranslate) {
+            performTranslation(true);
+          }
+        };
+
+        recognition.start();
+      }
+
+      // --- Text-to-Speech (Source Audio) ---
+      function speakSource() {
+        const text = els.sourceText.value.trim();
+        if (!text) return;
+        if (!('speechSynthesis' in window)) {
+          showToast('Text-to-speech not supported', 'error');
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = state.sourceLang === 'en' ? 'en-US' : 'sd-PK';
+        window.speechSynthesis.speak(utterance);
+      }
+
+      // --- Phrasebook Rendering ---
+      function renderPhrasebook() {
+        // Categories
+        els.phraseCategories.innerHTML = Object.keys(phrasebook).map(cat => {
+          const active = cat === state.activeCategory;
+          return `
+            <button type="button" data-category="${cat}" class="px-3 py-1 rounded-full text-xs font-medium transition-colors ${
+              active
+                ? 'bg-brand-600 text-white shadow-sm'
+                : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
+            }">
+              ${cat}
+            </button>
+          `;
+        }).join('');
+
+        // Phrase cards
+        const items = phrasebook[state.activeCategory] || [];
+        els.phraseList.innerHTML = items.map(item => `
+          <button type="button" data-en="${escapeHtml(item.en)}" data-sd="${escapeHtml(item.sd)}"
+            class="text-left p-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-gray-50/60 dark:bg-gray-800/40 hover:border-brand-500/40 hover:bg-brand-50/50 dark:hover:bg-brand-600/10 transition-all group">
+            <p class="text-sm font-medium text-gray-800 dark:text-gray-100 group-hover:text-brand-600 dark:group-hover:text-blue-400 transition-colors">${escapeHtml(item.en)}</p>
+            <p class="text-base font-sindhi text-gray-500 dark:text-gray-400 mt-1" dir="rtl">${escapeHtml(item.sd)}</p>
+          </button>
+        `).join('');
+      }
+
+      // --- History Management (localStorage) ---
+      function loadHistory() {
+        try {
+          const stored = localStorage.getItem('sindhi_translate_history');
+          state.history = stored ? JSON.parse(stored) : [];
+        } catch {
+          state.history = [];
+        }
+        renderHistory();
+      }
+
+      function saveHistory() {
+        try {
+          localStorage.setItem('sindhi_translate_history', JSON.stringify(state.history));
+        } catch {
+          // Ignore quota errors
+        }
+        renderHistory();
+      }
+
+      function addHistoryItem(source, target, sl, tl) {
+        // Avoid consecutive duplicates
+        if (state.history.length > 0 && state.history[0].source === source && state.history[0].sl === sl) {
+          return;
+        }
+        state.history.unshift({
+          id: Date.now(),
+          source,
+          target,
+          sl,
+          tl,
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        });
+        if (state.history.length > state.maxHistory) {
+          state.history.pop();
+        }
+        saveHistory();
+      }
+
+      function renderHistory() {
+        const count = state.history.length;
+        if (count > 0) {
+          els.historyBadge.textContent = count > 9 ? '9+' : count;
+          els.historyBadge.classList.remove('hidden');
+        } else {
+          els.historyBadge.classList.add('hidden');
+        }
+
+        if (count === 0) {
+          els.historyList.innerHTML = `
+            <div class="h-full flex flex-col items-center justify-center text-center text-gray-400 dark:text-gray-500 py-12">
+              <i class="fa-regular fa-clock text-3xl mb-3 opacity-50"></i>
+              <p class="text-sm font-medium">No history yet</p>
+              <p class="text-xs mt-1">Your recent translations will appear here.</p>
+            </div>
+          `;
+          return;
+        }
+
+        els.historyList.innerHTML = state.history.map(item => `
+          <div class="p-3.5 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-800/40 hover:border-brand-500/40 transition-colors space-y-2">
+            <div class="flex items-center justify-between text-[11px] font-medium text-gray-400 dark:text-gray-500">
+              <span>${item.sl === 'en' ? 'English → سنڌي' : 'سنڌي → English'}</span>
+              <span>${item.time}</span>
+            </div>
+            <p class="text-sm text-gray-800 dark:text-gray-200 line-clamp-2 ${item.sl === 'sd' ? 'font-sindhi text-base' : ''}" dir="${item.sl === 'sd' ? 'rtl' : 'ltr'}">${escapeHtml(item.source)}</p>
+            <p class="text-sm text-brand-600 dark:text-blue-400 line-clamp-2 ${item.tl === 'sd' ? 'font-sindhi text-lg' : ''}" dir="${item.tl === 'sd' ? 'rtl' : 'ltr'}">${escapeHtml(item.target)}</p>
+            <div class="flex items-center gap-2 pt-1">
+              <button type="button" data-action="load" data-id="${item.id}" class="text-xs font-medium text-gray-600 dark:text-gray-300 hover:text-brand-600 dark:hover:text-blue-400 transition-colors">
+                <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>Load
+              </button>
+              <button type="button" data-action="copy" data-id="${item.id}" class="text-xs font-medium text-gray-600 dark:text-gray-300 hover:text-brand-600 dark:hover:text-blue-400 transition-colors">
+                <i class="fa-regular fa-copy mr-1"></i>Copy
+              </button>
+              <button type="button" data-action="delete" data-id="${item.id}" class="text-xs font-medium text-red-500 hover:text-red-600 ml-auto transition-colors">
+                <i class="fa-regular fa-trash-can"></i>
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function openHistory() {
+        els.historyOverlay.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          els.historyOverlay.classList.remove('opacity-0');
+          els.historyDrawer.classList.remove('translate-x-full');
+        });
+      }
+
+      function closeHistory() {
+        els.historyOverlay.classList.add('opacity-0');
+        els.historyDrawer.classList.add('translate-x-full');
+        setTimeout(() => els.historyOverlay.classList.add('hidden'), 250);
+      }
+
+      // --- Event Bindings ---
+      function bindEvents() {
+        // Typing with debounce
+        els.sourceText.addEventListener('input', () => {
+          updateCharCount();
+          clearTimeout(state.debounceTimer);
+          if (!state.autoTranslate) return;
+
+          if (!els.sourceText.value.trim()) {
+            els.targetText.value = '';
+            return;
+          }
+
+          state.debounceTimer = setTimeout(() => {
+            performTranslation(false);
+          }, 450);
+        });
+
+        // Ctrl+Enter / Cmd+Enter shortcut
+        els.sourceText.addEventListener('keydown', (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+            e.preventDefault();
+            clearTimeout(state.debounceTimer);
+            performTranslation(true);
+          }
+        });
+
+        // Manual Translate button
+        els.translateBtn.addEventListener('click', () => {
+          clearTimeout(state.debounceTimer);
+          performTranslation(true);
+        });
+
+        // Swap button
+        els.swapBtn.addEventListener('click', swapLanguages);
+
+        // Clear button
+        els.clearBtn.addEventListener('click', () => {
+          els.sourceText.value = '';
+          els.targetText.value = '';
+          updateCharCount();
+          els.sourceText.focus();
+          showToast('Cleared');
+        });
+
+        // Copy / Paste / Download / Voice / Listen
+        els.copyBtn.addEventListener('click', () => copyText(els.targetText.value, 'Translation copied!'));
+        els.pasteBtn.addEventListener('click', pasteFromClipboard);
+        els.downloadBtn.addEventListener('click', downloadTranslation);
+        els.voiceBtn.addEventListener('click', toggleVoiceInput);
+        els.listenSourceBtn.addEventListener('click', speakSource);
+
+        // Auto-translate toggles (desktop + mobile synced)
+        const syncAuto = (val) => {
+          state.autoTranslate = val;
+          els.autoTranslateToggle.checked = val;
+          els.autoTranslateToggleMobile.checked = val;
+          showToast(`Auto-translate ${val ? 'enabled' : 'disabled'}`);
+        };
+        els.autoTranslateToggle.addEventListener('change', (e) => syncAuto(e.target.checked));
+        els.autoTranslateToggleMobile.addEventListener('change', (e) => syncAuto(e.target.checked));
+
+        // Theme toggle
+        els.themeToggle.addEventListener('click', toggleTheme);
+
+        // Error banner close
+        els.closeErrorBanner.addEventListener('click', () => els.errorBanner.classList.add('hidden'));
+
+        // Phrasebook accordion
+        els.phrasebookToggle.addEventListener('click', () => {
+          const isHidden = els.phrasebookContent.classList.toggle('hidden');
+          els.phrasebookChevron.style.transform = isHidden ? 'rotate(-90deg)' : 'rotate(0deg)';
+        });
+
+        // Phrasebook category selection
+        els.phraseCategories.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-category]');
+          if (!btn) return;
+          state.activeCategory = btn.dataset.category;
+          renderPhrasebook();
+        });
+
+        // Phrasebook item click
+        els.phraseList.addEventListener('click', (e) => {
+          const card = e.target.closest('button[data-en]');
+          if (!card) return;
+          if (state.sourceLang === 'en') {
+            els.sourceText.value = card.dataset.en;
+          } else {
+            els.sourceText.value = card.dataset.sd;
+          }
+          updateCharCount();
+          performTranslation(true);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // History drawer controls
+        els.historyBtn.addEventListener('click', openHistory);
+        els.closeHistoryBtn.addEventListener('click', closeHistory);
+        els.historyOverlay.addEventListener('click', closeHistory);
+        els.clearHistoryBtn.addEventListener('click', () => {
+          if (state.history.length === 0) return;
+          state.history = [];
+          saveHistory();
+          showToast('History cleared');
+        });
+
+        // History item actions
+        els.historyList.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          const id = Number(btn.dataset.id);
+          const item = state.history.find(h => h.id === id);
+          if (!item) return;
+
+          if (btn.dataset.action === 'load') {
+            state.sourceLang = item.sl;
+            state.targetLang = item.tl;
+            updateLanguageUI();
+            els.sourceText.value = item.source;
+            els.targetText.value = item.target;
+            updateCharCount();
+            closeHistory();
+            showToast('Loaded from history');
+          } else if (btn.dataset.action === 'copy') {
+            copyText(item.target, 'Translation copied!');
+          } else if (btn.dataset.action === 'delete') {
+            state.history = state.history.filter(h => h.id !== id);
+            saveHistory();
+          }
+        });
+      }
+
+      // Run app
+      init();
+    })();
+  </script>
+</body>
+</html>
